@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rifa Online</title>
+<style>
+body{font-family:Arial;background:#f4f4f4;margin:0}
+header{background:#0b5ed7;color:#fff;padding:18px;text-align:center}
+.wrap{max-width:900px;margin:auto;padding:20px}
+.stats{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.card{background:#fff;padding:12px 20px;border-radius:10px;font-weight:bold}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:10px;margin-top:20px}
+.num{padding:18px;border:none;border-radius:10px;font-size:18px;font-weight:bold;color:#fff;cursor:pointer}
+.free{background:#28a745}.sold{background:#dc3545}
+form{background:#fff;padding:15px;border-radius:10px;margin-top:20px}
+input{width:100%;padding:10px;margin:6px 0}
+button[type=submit]{background:#0b5ed7;color:#fff;border:none;padding:12px;border-radius:8px;width:100%}
+small{color:#666}
+</style>
+</head>
+<body>
+<header><h1>Rifa Online</h1><small>Versão para GitHub Pages (dados salvos apenas neste navegador)</small></header>
+<div class="wrap">
+<div class="stats">
+<div class="card">Disponíveis: <span id="livres"></span></div>
+<div class="card">Vendidos: <span id="vendidos"></span></div>
+</div>
+
+<form id="f">
+<input id="numero" type="number" min="1" max="50" placeholder="Número" required>
+<input id="nome" placeholder="Nome" required>
+<input id="fone" placeholder="Telefone">
+<button type="submit">Salvar</button>
+</form>
+
+<div class="grid" id="grid"></div>
+</div>
+
+<script>
+const KEY="rifa50github";
+let db=JSON.parse(localStorage.getItem(KEY)||"{}");
+function save(){localStorage.setItem(KEY,JSON.stringify(db));}
+function draw(){
+let g=document.getElementById("grid");g.innerHTML="";
+let sold=0;
+for(let i=1;i<=50;i++){
+ let b=document.createElement("button");
+ b.className="num "+(db[i]?"sold":"free");
+ b.textContent=String(i).padStart(2,"0");
+ b.onclick=()=>{
+   if(db[i]){
+      alert("Vendido para: "+db[i].nome);
+      return;
+   }
+   document.getElementById("numero").value=i;
+   document.getElementById("nome").focus();
+ };
+ g.appendChild(b);
+ if(db[i]) sold++;
+}
+document.getElementById("vendidos").textContent=sold;
+document.getElementById("livres").textContent=50-sold;
+}
+document.getElementById("f").onsubmit=e=>{
+e.preventDefault();
+let n=+numero.value;
+if(db[n]) return alert("Número já vendido.");
+db[n]={nome:nome.value,fone:fone.value};
+save();
+f.reset();
+draw();
+};
+draw();
+</script>
+</body>
+</html>
